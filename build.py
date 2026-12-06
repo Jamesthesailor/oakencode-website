@@ -1123,6 +1123,22 @@ def build():
     shutil.copy(os.path.join(OUT, "assets", "img", "oakencode-seal.jpg"),
                 os.path.join(OUT, "oakencode-seal.jpg"))
 
+    # Security headers (Cloudflare Pages _headers; HSTS + DMARC live in the
+    # zone settings / DNS, set 120526 via cf-site-hardening.py).
+    # Site inventory 120526: only same-origin scripts (exif.js, bible.js) +
+    # 2 inline scripts, inline style attributes on 13 pages, no external
+    # scripts/fonts/iframes, external hrefs are plain links only.
+    with open(os.path.join(OUT, "_headers"), "w") as f:
+        f.write("/*\n")
+        f.write("  Content-Security-Policy: default-src 'self'; "
+                "script-src 'self' 'unsafe-inline'; "
+                "style-src 'self' 'unsafe-inline'; "
+                "img-src 'self' data:; font-src 'self' data:; "
+                "connect-src 'self'; object-src 'none'; "
+                "form-action 'self'; frame-ancestors 'none'; base-uri 'self'\n")
+        f.write("  X-Content-Type-Options: nosniff\n")
+        f.write("  Referrer-Policy: strict-origin-when-cross-origin\n")
+
     # Homepage (recreated from the live site, Pers-int status updated)
     with open(os.path.join(OUT, "index.html"), "w") as f:
         f.write(page("Oakencode — Honest Software", homepage()))
